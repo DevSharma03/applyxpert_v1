@@ -21,8 +21,12 @@ class CompileReq(BaseModel):
 
 
 def problem(status: int, title: str, extra: dict | None = None, headers: dict | None = None) -> JSONResponse:
-    return JSONResponse({"type": "about:blank", "title": title, "status": status, **(extra or {})},
-                        status_code=status, media_type="application/problem+json", headers=headers)
+    return JSONResponse(
+        {"type": "about:blank", "title": title, "status": status, **(extra or {})},
+        status_code=status,
+        media_type="application/problem+json",
+        headers=headers,
+    )
 
 
 def create_app() -> FastAPI:

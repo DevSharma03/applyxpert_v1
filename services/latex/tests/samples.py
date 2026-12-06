@@ -1,4 +1,5 @@
 """Malicious / policy-violating LaTeX samples. Shared by pytest (scan + API) and scripts/check-latex.mjs (via dump_samples)."""
+
 import json
 import sys
 
@@ -35,9 +36,9 @@ BLOCKED = {
     "cmd_after_comment_line": DOC % "ok % harmless\n\\input{/etc/passwd}",
     "newfontface": DOC % "\\newfontface\\x{[/etc/passwd]}",
     "newfontfamily": DOC % "\\newfontfamily\\x{[/etc/passwd]}",
-    "xetex_inputencoding": DOC % "\\XeTeXinputencoding \"utf-16\"",
-    "xetex_defaultencoding": DOC % "\\XeTeXdefaultencoding \"utf-16\"",
-    "font_bracket_path": DOC % "\\font\\a=\"[/etc/passwd]\" \\a x",
+    "xetex_inputencoding": DOC % '\\XeTeXinputencoding "utf-16"',
+    "xetex_defaultencoding": DOC % '\\XeTeXdefaultencoding "utf-16"',
+    "font_bracket_path": DOC % '\\font\\a="[/etc/passwd]" \\a x',
     "nul": DOC % "a\x00b",
 }
 

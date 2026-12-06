@@ -1,4 +1,5 @@
 """Build-time only (network available): compile a doc touching every allowlisted package + font shape so the Tectonic cache is complete for offline runtime."""
+
 import subprocess
 import sys
 import tempfile

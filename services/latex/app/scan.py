@@ -1,13 +1,70 @@
 """Pre-compile denylist (docs/05-security.md §LaTeX sandbox). Defence in depth: Tectonic --untrusted + no network + tmpfs are the real sandbox."""
+
 import re
 
-ALLOWED_PACKAGES = frozenset(
-    {"fontspec", "geometry", "enumitem", "hyperref", "titlesec", "xcolor", "setspace", "parskip", "url"}
-)
+ALLOWED_PACKAGES = frozenset({"fontspec", "geometry", "enumitem", "hyperref", "titlesec", "xcolor", "setspace", "parskip", "url"})
 ALLOWED_CLASSES = frozenset({"article"})
 # Control sequences that read/write files, run code, build other control sequences or embed external data.
 BANNED_CS = frozenset(
-    ["write", "immediate", "openout", "openin", "read", "readline", "newread", "newwrite", "closein", "closeout", "input", "include", "includeonly", "inputifFileExists", "IfFileExists", "InputIfFileExists", "@@input", "@input", "@iinput", "@openin", "catcode", "csname", "endcsname", "scantokens", "everyeof", "directlua", "write18", "ShellEscape", "pdfshellescape", "special", "XeTeXpdffile", "XeTeXpicfile", "XeTeXinterchartoks", "includegraphics", "graphicspath", "includepdf", "lstinputlisting", "verbatiminput", "VerbatimInput", "bibliography", "addbibresource", "openbib", "setmainfont", "setsansfont", "setmonofont", "setromanfont", "newfontfamily", "setmathfont", "newfontface", "XeTeXinputencoding", "XeTeXdefaultencoding", "font", "fontspec", "defaultfontfeatures", "pdfobj", "pdfliteral", "pdfximage"]
+    [
+        "write",
+        "immediate",
+        "openout",
+        "openin",
+        "read",
+        "readline",
+        "newread",
+        "newwrite",
+        "closein",
+        "closeout",
+        "input",
+        "include",
+        "includeonly",
+        "inputifFileExists",
+        "IfFileExists",
+        "InputIfFileExists",
+        "@@input",
+        "@input",
+        "@iinput",
+        "@openin",
+        "catcode",
+        "csname",
+        "endcsname",
+        "scantokens",
+        "everyeof",
+        "directlua",
+        "write18",
+        "ShellEscape",
+        "pdfshellescape",
+        "special",
+        "XeTeXpdffile",
+        "XeTeXpicfile",
+        "XeTeXinterchartoks",
+        "includegraphics",
+        "graphicspath",
+        "includepdf",
+        "lstinputlisting",
+        "verbatiminput",
+        "VerbatimInput",
+        "bibliography",
+        "addbibresource",
+        "openbib",
+        "setmainfont",
+        "setsansfont",
+        "setmonofont",
+        "setromanfont",
+        "newfontfamily",
+        "setmathfont",
+        "newfontface",
+        "XeTeXinputencoding",
+        "XeTeXdefaultencoding",
+        "font",
+        "fontspec",
+        "defaultfontfeatures",
+        "pdfobj",
+        "pdfliteral",
+        "pdfximage",
+    ]
 )
 _CS = re.compile(r"[\\]([A-Za-z@]+|.)")
 _INPUT_OK = re.compile(r"[\\](?:input|include)\s*\{([A-Za-z0-9_-]+(?:\.tex)?)\}")
@@ -33,7 +90,7 @@ def scan(src: str, available: frozenset[str] = frozenset()) -> str | None:
         if name in BANNED_CS or name.startswith(("pdf", "XeTeXpdf", "luaexec")):
             return "forbidden command " + chr(92) + name
     decls = list(_DECL.finditer(src))
-    if any(src[m.end():m.end() + 1] not in ("[", "{") for m in decls):
+    if any(src[m.end() : m.end() + 1] not in ("[", "{") for m in decls):
         return "package/class declaration must be followed directly by [ or {"
     if len(decls) != len(_PKG.findall(src)) + len(_CLS.findall(src)):
         return "malformed package/class declaration"

@@ -57,7 +57,12 @@ def test_scan_comment_handling():
 def test_error_detail_hides_paths_and_bad_length(client):
     h = {"X-Service-Token": TOKEN}
     assert client.post("/v1/compile", content=b"{}", headers={**h, "Content-Length": "abc"}).status_code in (400, 422)
-    assert client.post("/v1/compile", json={"tex": DOC % "x"}, headers={"Authorization": "Bearer " + TOKEN, "X-Service-Token": "bad"}).status_code != 401
+    assert (
+        client.post(
+            "/v1/compile", json={"tex": DOC % "x"}, headers={"Authorization": "Bearer " + TOKEN, "X-Service-Token": "bad"}
+        ).status_code
+        != 401
+    )
 
 
 def test_healthz_open(client):

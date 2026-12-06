@@ -1,5 +1,6 @@
 """Runs INSIDE the hardened container (stdlib only): `docker exec -i <c> python /t/container_check.py < {"templates": {name: tex}}`.
 The container has --network none, so this proves compile works offline and that outbound traffic fails."""
+
 import json
 import os
 import socket

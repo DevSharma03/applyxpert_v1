@@ -58,7 +58,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
-    env_file: [.env]
+    env_file: [{ path: .env, required: false }] # absent on fresh checkouts; secrets vars below fail fast with a hint
     environment:
       PORT: "4000"
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}

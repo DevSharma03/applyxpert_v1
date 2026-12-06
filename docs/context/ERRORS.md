@@ -41,3 +41,9 @@ _None yet._
 - Cause: `postinstall: prisma generate` runs during `pnpm install` before the prisma schema is COPYed; `pnpm deploy` re-resolves and hit minimumReleaseAge (vite < 7 days).
 - Fix: Dockerfile install uses `--ignore-scripts` (build script runs prisma generate anyway); deploy step passes `--config.minimumReleaseAge=0` (lockfile-pinned; CI install still enforces the age rule).
 - Files: apps/api/Dockerfile
+
+## New CI jobs red on first run: ruff format drift (latex) and `docker compose config` on a fresh checkout
+- Cause: services/latex was never run through `ruff format` (8 files drifted); `env_file: [.env]` on api made `docker compose config` fail wherever infra/.env does not exist (CI, fresh clones).
+- Fix: `ruff format` on services/latex; `env_file: [{ path: .env, required: false }]` (the `${VAR:?run pnpm gen:secrets}` guards still fail fast with a hint).
+- Lesson: a check that only runs on your machine proves little; run it in a fresh clone/container before adding it to CI.
+- Files: services/latex/**, infra/docker-compose.yml

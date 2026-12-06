@@ -28,12 +28,32 @@ def compile_pdf(tex: str, files: dict[str, str]) -> bytes:
                 raise CompileError(422, f"bad file name {name!r}")
             (work / name).write_text(body, encoding="utf-8")
         (work / "main.tex").write_text(tex, encoding="utf-8")
-        env = {"PATH": "/usr/local/bin:/usr/bin", "TECTONIC_CACHE_DIR": os.environ.get("TECTONIC_CACHE_DIR", "/opt/tectonic-cache"),
-               "HOME": str(work), "SOURCE_DATE_EPOCH": "0"}
+        env = {
+            "PATH": "/usr/local/bin:/usr/bin",
+            "TECTONIC_CACHE_DIR": os.environ.get("TECTONIC_CACHE_DIR", "/opt/tectonic-cache"),
+            "HOME": str(work),
+            "SOURCE_DATE_EPOCH": "0",
+        }
         proc = subprocess.Popen(
-            ["prlimit", f"--cpu={int(TIMEOUT_S) + 1}", f"--fsize={MAX_PDF + 1}", "--nproc=64",  # runaway output -> SIGXFSZ
-             "tectonic", "-X", "compile", "--untrusted", "--only-cached", "--outdir", str(work), str(work / "main.tex")],
-            cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            [
+                "prlimit",
+                f"--cpu={int(TIMEOUT_S) + 1}",
+                f"--fsize={MAX_PDF + 1}",
+                "--nproc=64",  # runaway output -> SIGXFSZ
+                "tectonic",
+                "-X",
+                "compile",
+                "--untrusted",
+                "--only-cached",
+                "--outdir",
+                str(work),
+                str(work / "main.tex"),
+            ],
+            cwd=work,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             start_new_session=True,  # own process group so the whole tree can be killed
         )
         try:
