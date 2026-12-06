@@ -7,7 +7,7 @@ Rules: UUID PKs · `created_at/updated_at` everywhere · `user_id` on every user
 |---|---|---|
 | `users` | email (unique), password_hash (argon2id), role (`admin|user`), invite_used | |
 | `refresh_tokens` | user_id, token_hash, family_id, expires_at, revoked_at | reuse of a revoked token revokes the family |
-| `invites` | code_hash, created_by, used_by, expires_at | |
+| `invites` | code_hash (unique), created_by (cascade), used_by (set null), used_at, expires_at | owner is `created_by`, no user_id |
 | `profiles` | user_id (unique), master JSONB (JSON Resume), preferences JSONB, work_auth JSONB | GIN on preferences |
 | `resumes` | user_id, name, source (`upload|builder`), data JSONB, parse_report JSONB, version | |
 | `resume_variants` | resume_id, job_id, data JSONB, diff JSONB, accepted_at | |
@@ -29,7 +29,7 @@ Rules: UUID PKs · `created_at/updated_at` everywhere · `user_id` on every user
 | `mail_label_log` | message_id, tier, label, confidence, disagreed bool, final_label, weight | training and eval data |
 | `notifications` | user_id, type, payload JSONB, read_at | |
 | `llm_calls` | user_id nullable, provider, model, task, tokens_in/out, latency_ms, outcome, fallback_reason | partition monthly if large |
-| `audit_log` | user_id, action, ref, ip_hash, at | auth, connection and apply events |
+| `audit_log` | user_id (nullable, set null on user delete), action, ref, ip_hash, at | auth, connection and apply events; in the baseline migration |
 
 ## Retention (nightly `retention-sweep`)
 `mail_messages.cleaned_text_enc` 90 d (labels and entities kept) · `llm_calls` 60 d · `crawl_runs` 30 d · closed `job_postings` 180 d (keep those linked to applications) · `apply_runs.screenshots` 30 d · `audit_log` 365 d.

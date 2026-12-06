@@ -1,6 +1,6 @@
 # STATUS (done registry; read this before building anything)
 
-Current sprint: **S0 Foundation** · Next task: **T-004**
+Current sprint: **S0 Foundation** · Next task: **T-006**
 
 ## Frozen modules (finished and tested; bug-fix only)
 _None yet. A module moves here when its graph.json status becomes `frozen`._
@@ -19,3 +19,5 @@ _None._
 2026-12-06 | T-003 | CI workflow (9 jobs, SHA-pinned actions, gitleaks CLI, semgrep, trivy, audits), .gitleaks.toml, pre-commit hook, check-ci | .github/**, .gitleaks.toml, scripts/check-ci.mjs, scripts/hooks/pre-commit
 2026-12-06 | T-008 | FastAPI base: factory app, /healthz open, /v1 behind X-Service-Token (or Bearer), problem+json, JSON logs, Dockerfile, compose ai uses real image | services/ai/**, infra/docker-compose.yml
 2026-12-06 | T-005 | Nest core: zod env, pino redaction, problem+json, /healthz /readyz, throttler, helmet, OpenAPI (/api/docs, openapi.json), Dockerfile, compose api uses real image; vitest+swc (Nest 12 ESM), TS 6 inside apps/api | apps/api/**, infra/docker-compose.yml, .dockerignore
+2026-12-06 | T-004 | Prisma 7 baseline (users, refresh_tokens, invites, profiles, audit_log), vector ext, PrismaService (not yet in AppModule), db tests (need TEST_DATABASE_URL), compose DATABASE_URL | apps/api/prisma/**, apps/api/src/db/**, infra/docker-compose.yml, docs/04-database.md
+2026-12-06 | T-009 | Scaffolds: skills + generators new-nest-module, add-ats-adapter, add-mail-rule, check-scaffold | .claude/skills/**, scripts/scaffold/**

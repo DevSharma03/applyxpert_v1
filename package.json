@@ -11,6 +11,8 @@
     "test": "pnpm -r --if-present run test",
     "build": "pnpm -r --if-present run build",
     "test:skeleton": "node scripts/check-skeleton.mjs",
+    "scaffold": "node scripts/scaffold/new-nest-module.mjs",
+    "test:scaffold": "node scripts/scaffold/check-scaffold.mjs",
     "test:ci": "node scripts/check-ci.mjs",
     "test:infra": "node scripts/check-compose.mjs && node scripts/check-gen-secrets.mjs",
     "gen:secrets": "node scripts/gen-secrets.mjs",
