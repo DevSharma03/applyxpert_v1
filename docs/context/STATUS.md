@@ -1,0 +1,16 @@
+# STATUS (done registry; read this before building anything)
+
+Current sprint: **S0 Foundation** · Next task: **T-001**
+
+## Frozen modules (finished and tested; bug-fix only)
+_None yet. A module moves here when its graph.json status becomes `frozen`._
+
+## Changelog (append-only, newest at the bottom)
+`date | task | change | files`
+2026-12-05 | PLAN | Planning docs, CLAUDE.md, agent definitions, task list and context graph created | docs/**, CLAUDE.md, .claude/agents/**
+2026-12-06 | REVIEW | Fixed plan gaps: admin invites + first-admin seed (T-006), tailor accepts pasted JD (T-020), T-002 stubs + gen:secrets + test profile, GreenMail in T-052, graph compacted, ai.jobs no longer depends on db | docs/**, CLAUDE.md
+2026-12-06 | REVIEW-2 | Traced chat requirements: added T-049 (job-alert emails → job feed) and T-043 (agentic crawl fallback, stretch) | TASKS.md, 01, 07, graph.json
+
+## CHANGE log (behaviour changes to frozen modules; reason required)
+_None._
+2026-12-06 | PHASE1 | Verified S0-S1 docs: no blocking doc issues. Env gaps: pnpm missing (use corepack), Python 3.12 absent locally (3.13/3.11 present; containers use 3.12), Docker daemon not running. Added .gitignore | .gitignore
