@@ -1,2 +1,12 @@
 packages:
   - "apps/*"
+
+overrides:
+  effect: "^3.22.1" # GHSA-7589-6fvf-x4pw via prisma>@prisma/config; drop when prisma bumps it
+
+# Supply-chain hardening (semgrep p/default): wait 7 days for new releases, block git/tarball subdeps, forbid trust downgrades.
+minimumReleaseAge: 10080
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+minimumReleaseAgeExclude:
+  - "@swc/*" # native platform packages are republished often; locked by pnpm-lock.yaml

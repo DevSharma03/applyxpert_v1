@@ -11,6 +11,7 @@ const PY = resolve(ROOT, 'services/ai/.venv', process.platform === 'win32' ? 'Sc
 const gen = (script) => run('node', [`scripts/scaffold/${script}.mjs`, N], ROOT);
 const abs = (p) => join(ROOT, p);
 function run(cmd, args, cwd = ROOT) {
+  // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true -- Windows needs a shell for pnpm.cmd; cmd and args are hardcoded in this script, no user input
   const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', shell: cmd === 'pnpm' });
   return { code: r.status, out: (r.stdout ?? '') + (r.stderr ?? '') };
 }

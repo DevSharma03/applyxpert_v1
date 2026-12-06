@@ -24,3 +24,10 @@ _None yet._
 - Cause: prod api image has no Prisma CLI, nothing applied migrations on `compose up`.
 - Fix: one-shot `migrate` compose service (Dockerfile target `migrate`), api `depends_on: migrate: service_completed_successfully`; check-compose exempts `restart: "no"` jobs from the healthcheck rule.
 - Files: apps/api/Dockerfile, infra/docker-compose.yml, scripts/check-compose.mjs
+
+## First GitHub CI run: 8 of 10 jobs red (lint, build, unit, typecheck, openapi-drift, audit-node, semgrep, trivy)
+- Causes: (1) `echo placeholder lint (web)` in web/worker scripts: unquoted `(` is a syntax error in Linux `sh`, fine in Windows cmd. (2) Prisma client is gitignored, so typecheck/openapi-drift on a clean checkout had no `./generated/client.js`. (3) `effect` <=3.22.0 (GHSA-7589-6fvf-x4pw) via prisma>@prisma/config: audit-node and trivy. (4) semgrep p/default wanted pnpm/npm supply-chain settings and flagged `shell:` in scaffold check.
+- Fixes: parenthesis-free placeholder scripts; `postinstall: prisma generate` in apps/api; pnpm override `effect: ^3.22.1` (NOT `>=`: that resolved effect 4.x and broke `prisma generate`); `minimumReleaseAge`, `blockExoticSubdeps`, `trustPolicy: no-downgrade`, `.npmrc min-release-age=7`, `@swc/*` excluded from release age; `nosemgrep` with reason on the scaffold spawn.
+- Note: change the lockfile BEFORE enabling minimumReleaseAge; with it on, re-resolution fails on packages published < 7 days ago. Frozen installs are unaffected.
+- Lesson: reproduce CI locally in a clean clone on Linux (`docker run node:22`) before pushing.
+- Files: apps/{web,worker,api}/package.json, pnpm-workspace.yaml, .npmrc, scripts/scaffold/check-scaffold.mjs
