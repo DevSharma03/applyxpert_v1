@@ -7,7 +7,9 @@ import { dirname, join, resolve } from 'node:path';
 import { ROOT } from './lib.mjs';
 
 const N = 'zz-scaffold-check', S = 'zz_scaffold_check';
-const PY = resolve(ROOT, 'services/ai/.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+const VENV_PY = resolve(ROOT, 'services/ai/.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+// CI has no venv: fall back to the interpreter on PATH (setup-python + pip install -r requirements-dev.txt)
+const PY = existsSync(VENV_PY) ? VENV_PY : process.platform === 'win32' ? 'python' : 'python3';
 const gen = (script) => run('node', [`scripts/scaffold/${script}.mjs`, N], ROOT);
 const abs = (p) => join(ROOT, p);
 function run(cmd, args, cwd = ROOT) {

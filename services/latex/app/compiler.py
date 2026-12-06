@@ -20,6 +20,9 @@ class CompileError(Exception):
 
 
 def compile_pdf(tex: str, files: dict[str, str]) -> bytes:
+    for name in files:  # validate before touching the filesystem (no workdir needed to reject)
+        if not FILE_NAME.match(name) or name == "main.tex":
+            raise CompileError(422, f"bad file name {name!r}")
     WORKDIR.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(dir=WORKDIR))  # per-request dir on tmpfs
     try:
