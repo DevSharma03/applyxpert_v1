@@ -1,0 +1,11 @@
+{
+  "name": "@applyxpert/worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "echo placeholder lint (worker)",
+    "typecheck": "echo placeholder typecheck (worker)",
+    "test": "echo placeholder test (worker)",
+    "build": "echo placeholder build (worker)"
+  }
+}

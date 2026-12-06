@@ -8,7 +8,7 @@ Backend-first: each sprint finishes its backend slice, then the matching UI task
 ## S0 Foundation
 | ✓ | ID | Task | Owner | Deps | Size | Acceptance | Notes |
 |---|---|---|---|---|---|---|---|
-| [ ] | T-001 | Monorepo skeleton (pnpm workspaces; folders per 02-architecture) | OPS | none | S | `pnpm i` works; tree matches doc; root scripts exist | |
+| [x] | T-001 | Monorepo skeleton (pnpm workspaces; folders per 02-architecture) | OPS | none | S | `pnpm i` works; tree matches doc; root scripts exist | 2026-12-06; skeleton + scripts/check-skeleton.mjs |
 | [ ] | T-002 | `docker-compose` (dev profile), networks edge/core/egress, healthchecks, `.env.example`, `pnpm gen:secrets`, profiles `dev` + `test` skeleton; services not built yet run as health stubs | OPS | T-001 | M | `up -d` → all healthy < 90 s (stubs count); only web (and api) published; core has no internet | |
 | [ ] | T-003 | CI: lint, typecheck, unit, build, gitleaks, semgrep, trivy fs, npm audit, pip-audit | OPS | T-001 | M | Green on empty PR; fails on a planted fake secret | |
 | [ ] | T-004 | Prisma baseline schema (users, tokens, invites, profiles) + migrate pipeline + pgvector ext | DB | T-002 | M | `migrate deploy` clean on a fresh DB; `\dx` shows vector | |

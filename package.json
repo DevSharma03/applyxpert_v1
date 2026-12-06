@@ -1,0 +1,23 @@
+{
+  "name": "applyxpert",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "build": "pnpm -r --if-present run build",
+    "test:skeleton": "node scripts/check-skeleton.mjs",
+    "gen:secrets": "node -e \"console.error('gen:secrets not implemented yet (T-002)');process.exit(1)\"",
+    "seed:admin": "node -e \"console.error('seed:admin not implemented yet (T-006)');process.exit(1)\"",
+    "openapi:gen": "node -e \"console.error('openapi:gen not implemented yet (T-007)');process.exit(1)\""
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@applyxpert/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "echo placeholder lint (web)",
+    "typecheck": "echo placeholder typecheck (web)",
+    "test": "echo placeholder test (web)",
+    "build": "echo placeholder build (web)"
+  }
+}

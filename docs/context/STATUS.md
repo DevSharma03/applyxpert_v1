@@ -1,6 +1,6 @@
 # STATUS (done registry; read this before building anything)
 
-Current sprint: **S0 Foundation** · Next task: **T-001**
+Current sprint: **S0 Foundation** · Next task: **T-002**
 
 ## Frozen modules (finished and tested; bug-fix only)
 _None yet. A module moves here when its graph.json status becomes `frozen`._
@@ -14,3 +14,4 @@ _None yet. A module moves here when its graph.json status becomes `frozen`._
 ## CHANGE log (behaviour changes to frozen modules; reason required)
 _None._
 2026-12-06 | PHASE1 | Verified S0-S1 docs: no blocking doc issues. Env gaps: pnpm missing (use corepack), Python 3.12 absent locally (3.13/3.11 present; containers use 3.12), Docker daemon not running. Added .gitignore | .gitignore
+2026-12-06 | T-001 | pnpm workspace skeleton (apps/*), root scripts, placeholder gen:secrets/seed:admin/openapi:gen exit 1, check-skeleton test | package.json, pnpm-workspace.yaml, apps/*/package.json, scripts/check-skeleton.mjs, configs
