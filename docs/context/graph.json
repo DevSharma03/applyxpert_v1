@@ -27,7 +27,7 @@
     {"id": "ai.mail", "path": "services/ai/app/mail", "agent": "ai-ml-engineer", "tasks": ["T-053", "T-054", "T-055", "T-056", "T-059", "T-049"], "deps": ["ai.router"], "status": "todo"},
     {"id": "ai.apply", "path": "services/ai/app/apply", "agent": "ai-ml-engineer", "tasks": ["T-063", "T-064"], "deps": ["ai.router", "ai.jobs"], "status": "todo"},
     {"id": "crawler", "path": "services/crawler", "agent": "automation-engineer", "tasks": ["T-031", "T-032", "T-033", "T-034", "T-035", "T-041", "T-043"], "deps": ["api.jobs"], "status": "todo"},
-    {"id": "latex", "path": "services/latex", "agent": "devops-deploy", "tasks": ["T-017"], "deps": ["infra.compose"], "status": "todo"},
+    {"id": "latex", "path": "services/latex", "agent": "devops-deploy", "tasks": ["T-017"], "deps": ["infra.compose"], "status": "done"},
     {"id": "web.shell", "path": "apps/web/src/app", "agent": "frontend-dev", "tasks": ["T-070", "T-071"], "deps": ["api.auth"], "status": "todo"},
     {"id": "web.dashboard", "path": "apps/web/src/app/(app)/dashboard", "agent": "frontend-dev", "tasks": ["T-072"], "deps": ["web.shell", "api.applications"], "status": "todo"},
     {"id": "web.jobs", "path": "apps/web/src/app/(app)/jobs", "agent": "frontend-dev", "tasks": ["T-073"], "deps": ["web.shell", "api.jobs"], "status": "todo"},

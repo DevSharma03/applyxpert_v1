@@ -4,10 +4,10 @@ RUN corepack enable
 WORKDIR /repo
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
-RUN pnpm install --frozen-lockfile --filter @applyxpert/api...
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter @applyxpert/api...
 COPY apps/api apps/api
 RUN pnpm -F @applyxpert/api build \
- && pnpm --filter @applyxpert/api --prod deploy --legacy /out
+ && pnpm --config.minimumReleaseAge=0 --filter @applyxpert/api --prod deploy --legacy /out
 
 # One-shot schema migration (has the prisma CLI): docker compose runs it before api.
 FROM build AS migrate
@@ -21,6 +21,7 @@ ENV NODE_ENV=production PORT=4000
 WORKDIR /app
 COPY --from=build /out/node_modules node_modules
 COPY --from=build /repo/apps/api/dist dist
+RUN mkdir -p /data/uploads && chown node:node /data/uploads
 USER node
 EXPOSE 4000
 CMD ["node", "dist/main.js"]

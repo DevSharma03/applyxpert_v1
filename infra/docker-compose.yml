@@ -26,6 +26,7 @@ networks:
 volumes:
   pgdata:
   redisdata:
+  uploads:
 
 services:
   web:
@@ -61,6 +62,8 @@ services:
     environment:
       PORT: "4000"
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      UPLOAD_DIR: /data/uploads
+    volumes: ["uploads:/data/uploads"] # resume uploads; rest of the fs stays read-only
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
@@ -91,6 +94,12 @@ services:
     environment:
       PORT: "8000"
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?run pnpm gen:secrets}
+      REDIS_URL: redis://redis:6379/0
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?run pnpm gen:secrets}
+      LLM_PROVIDERS_PATH: /srv/config/llm-providers.yaml
+    volumes: ["./llm-providers.yaml:/srv/config/llm-providers.yaml:ro"]
+    depends_on:
+      redis: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8000/healthz',timeout=2)"]
       interval: 5s
@@ -104,11 +113,27 @@ services:
     environment: { PORT: "8100" }
     networks: [core, egress]
     mem_limit: 512m
-  latex:
-    <<: *stub
-    environment: { PORT: "8200" }
+  latex: # T-017: Tectonic baked in at build (needs network then); runtime is core-only, no internet, no published port
+    build: ../services/latex
+    image: applyxpert/latex:dev
+    user: "1000:1000"
+    read_only: true
+    tmpfs: ["/work:size=64m,mode=1777,noexec,nosuid,nodev"] # per-request workdir
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    environment:
+      PORT: "8200"
+      LATEX_SERVICE_TOKEN: ${LATEX_SERVICE_TOKEN:?run pnpm gen:secrets}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8200/healthz',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
     networks: [core]
     mem_limit: 512m
+    pids_limit: 256
 
   postgres:
     image: pgvector/pgvector:pg16

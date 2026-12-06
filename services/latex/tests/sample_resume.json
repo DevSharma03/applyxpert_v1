@@ -1,0 +1,11 @@
+{
+  "basics": {"name": "Ada Lovelace & Co", "email": "ada@example.com", "phone": "+44 20 7946 0000", "url": "https://example.com/~ada", "location": {"city": "London"},
+    "summary": "Mathematician with 100% focus on analytical engines; fluent in C# and C++ (cost: $5_000 #1)."},
+  "work": [{"name": "Analytical Engines Ltd", "position": "Lead Programmer", "location": "London", "startDate": "2020-01", "endDate": "2023-06",
+    "summary": "Owned the Bernoulli numbers programme.",
+    "highlights": ["Cut run time by 40% across 3 machines", "Wrote notes totalling 20_000 words ~ 3x the paper", "Mentored {2} juniors with ^ and \\ symbols"]},
+   {"name": "Difference Co", "position": "Engineer", "startDate": "2018-03", "highlights": ["Built tables"]}],
+  "education": [{"institution": "Home Tutoring", "studyType": "Private", "area": "Mathematics", "startDate": "2010", "endDate": "2014"}],
+  "projects": [{"name": "Notes", "description": "Translation annotations", "startDate": "2019", "highlights": ["First published algorithm"]}],
+  "skills": [{"name": "Languages", "keywords": ["Python", "C++", "Rust"]}, {"name": "Tools", "keywords": ["Git", "Docker"]}]
+}

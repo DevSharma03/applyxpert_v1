@@ -1,0 +1,38 @@
+% Template classic (T-017). Single column, no tables or images, selectable text, standard fonts.
+% Jinja2 markers: the renderer (T-018) supplies filter `tex` (LaTeX-escape) and JSON Resume data.
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0pt,topsep=2pt,parsep=0pt}
+\titleformat{\section}{\large\bfseries\scshape}{}{0pt}{}[\titlerule]\titlespacing*{\section}{0pt}{10pt}{4pt}
+\newcommand{\entry}[2]{\par #1\hfill #2\par}
+\begin{document}
+\begin{center}{\LARGE\bfseries {{ basics.name | tex }} }\\[2pt]
+{{ [basics.email, basics.phone, (basics.location.city if basics.location else none), basics.url] | select | map('tex') | join(' | ') }}
+\end{center}
+{% if basics.summary %}\section{Summary}
+{{ basics.summary | tex }}
+{% endif %}{% if work %}\section{Experience}
+{% for w in work %}\entry{ \textbf{ {{ w.position | tex }} }, {{ w.name | tex }}{% if w.location %} ({{ w.location | tex }}){% endif %} }{ {{ [w.startDate, w.endDate or 'Present'] | select | map('tex') | join(' -- ') }} }
+{% if w.summary %}{{ w.summary | tex }}
+
+{% endif %}{% if w.highlights %}\begin{itemize}
+{% for h in w.highlights %}\item {{ h | tex }}
+{% endfor %}\end{itemize}
+{% endif %}{% endfor %}{% endif %}{% if projects %}\section{Projects}
+{% for p in projects %}\entry{ \textbf{ {{ p.name | tex }} }{% if p.description %}, {{ p.description | tex }}{% endif %} }{ {{ [p.startDate, p.endDate] | select | map('tex') | join(' -- ') }} }
+{% if p.highlights %}\begin{itemize}
+{% for h in p.highlights %}\item {{ h | tex }}
+{% endfor %}\end{itemize}
+{% endif %}{% endfor %}{% endif %}{% if education %}\section{Education}
+{% for e in education %}\entry{ \textbf{ {{ e.institution | tex }} }{% if e.studyType or e.area %}, {{ [e.studyType, e.area] | select | map('tex') | join(', ') }}{% endif %} }{ {{ [e.startDate, e.endDate] | select | map('tex') | join(' -- ') }} }
+{% endfor %}{% endif %}{% if skills %}\section{Skills}
+{% for s in skills %}\textbf{ {{ s.name | tex }} }: {{ s.keywords | map('tex') | join(', ') }}
+
+{% endfor %}{% endif %}\end{document}

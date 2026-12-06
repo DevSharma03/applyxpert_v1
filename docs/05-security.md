@@ -59,6 +59,10 @@ Data export (`GET /me/export`) and hard delete (`DELETE /me`: cascades, files, q
 - Invite codes and refresh tokens are HMAC-keyed with `JWT_REFRESH_SECRET`; rotating it invalidates all sessions and unused invites.
 - `trust proxy 1`: the edge proxy must overwrite `X-Forwarded-For`; keep the dev api port bound to 127.0.0.1.
 
+### Recurring patterns (from T-017 review)
+- Regex denylists must strip `%` comments first (and reject declarations split by a comment); the runtime sandbox (`--only-cached --untrusted`, no network, tmpfs, limits) is the real control, the scan is defence in depth.
+- Error details returned to callers must not contain server paths; keep raw tool output in logs only.
+
 ### Recurring patterns (from T-014 review)
 - Validators never trust declared sizes (ZIP central directory, headers): inflate with a hard `maxOutputLength`, compare to the declared size, cap entries, total bytes and wall time.
 - Polyglot checks scan for the other format's signature anywhere in the buffer, not only at EOF/offset 0; ZIP local entries must tile the file exactly (no gaps/overlaps).

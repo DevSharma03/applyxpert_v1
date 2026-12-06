@@ -31,3 +31,13 @@ _None yet._
 - Note: change the lockfile BEFORE enabling minimumReleaseAge; with it on, re-resolution fails on packages published < 7 days ago. Frozen installs are unaffected.
 - Lesson: reproduce CI locally in a clean clone on Linux (`docker run node:22`) before pushing.
 - Files: apps/{web,worker,api}/package.json, pnpm-workspace.yaml, .npmrc, scripts/scaffold/check-scaffold.mjs
+
+## ai container crash-loop: `ModuleNotFoundError: No module named 'httpx2'`
+- Cause: router code (T-010) imports httpx2 at runtime but it was only in requirements-dev.txt; pytest passed, image failed.
+- Fix: httpx2 moved to requirements.txt. Lesson: after adding a runtime import, run the real container, not just pytest.
+- Files: services/ai/requirements.txt, requirements-dev.txt
+
+## api image build failures after CI hardening (postinstall prisma generate; minimumReleaseAge on `pnpm deploy`)
+- Cause: `postinstall: prisma generate` runs during `pnpm install` before the prisma schema is COPYed; `pnpm deploy` re-resolves and hit minimumReleaseAge (vite < 7 days).
+- Fix: Dockerfile install uses `--ignore-scripts` (build script runs prisma generate anyway); deploy step passes `--config.minimumReleaseAge=0` (lockfile-pinned; CI install still enforces the age rule).
+- Files: apps/api/Dockerfile
