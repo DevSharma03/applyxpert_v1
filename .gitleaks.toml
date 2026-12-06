@@ -1,0 +1,9 @@
+title = "applyxpert"
+
+[extend]
+useDefault = true
+
+# Only documented placeholders in the env template may look like secrets.
+[[allowlists]]
+description = "infra/.env.example placeholders"
+paths = ['''^infra/\.env\.example$''']
