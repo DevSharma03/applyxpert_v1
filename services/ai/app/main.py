@@ -9,10 +9,17 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.auth import require_service_token
 from app.core.config import get_settings
 from app.core.logging import request_id_var, setup_logging
-from app.routers import health, ping
+from app.llm.factory import build_router
+from app.routers import health, llm, ping
 
 PROBLEM = "application/problem+json"
-CODES = {400: "bad_request", 401: "unauthorized", 403: "forbidden", 404: "not_found"}
+CODES = {
+    400: "bad_request",
+    401: "unauthorized",
+    403: "forbidden",
+    404: "not_found",
+    503: "llm_unavailable",
+}
 access = logging.getLogger("app.access")
 
 
@@ -33,6 +40,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     setup_logging(settings.log_level)
     app = FastAPI(title="ApplyXpert AI", docs_url=None, redoc_url=None)
+    app.state.llm_router = build_router(settings)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
@@ -65,4 +73,5 @@ def create_app() -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(ping.router, prefix="/v1", dependencies=[Depends(require_service_token)])
+    app.include_router(llm.router, prefix="/v1", dependencies=[Depends(require_service_token)])
     return app

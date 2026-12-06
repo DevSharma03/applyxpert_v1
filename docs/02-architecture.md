@@ -62,6 +62,7 @@ docs/  .claude/agents/  CLAUDE.md
 - **Observability:** every call is logged (provider, model, task, tokens in/out, latency, outcome, fallback reason) and flushed in batches to `api /internal/llm-calls`.
 - **Batching contract:** callers send many items in one call (`items: [{id, ...}]`) and get `{id: result}` back. Chunk by token budget.
 - **Health:** `GET /v1/llm/health` returns per-provider state (`ok | cooling | quota | breaker | disabled(no key)`).
+- **Endpoint (T-010):** `POST /v1/llm/complete` body `{task, messages|prompt, schema, schema_version="1", cache_key?, max_tokens=1024, pii_policy="scrub|local_only|none"}` returns `{data, provider, model, cached}`; 422 unknown task/schema, 503 problem+json `llm_unavailable` when the chain is exhausted. RPM/TPM use fixed one-minute windows (not a true bucket). Env: `REDIS_URL`, `REDIS_PASSWORD`, `LLM_PROVIDERS_PATH`. PII hook (`PiiHook.scrub/restore`) is a no-op until T-012.
 
 ## Key data flows
 **Apply (single-page ATS):** user picks a job → `POST /apply/runs` → worker opens the form in Chromium → **scout** extracts the field schema → deterministic mapper fills known fields from profile and answer bank → unknown free-text questions are sent as **one batch** to `ai /v1/apply/answer-batch` → run goes `ready_for_review` → user edits and approves in the UI → worker fills, reads back, handles validation errors, submits → confirmation captured → application becomes `applied`.

@@ -9,6 +9,9 @@ class Settings(BaseSettings):
 
     ai_service_token: SecretStr = Field(min_length=16)
     log_level: str = "INFO"
+    redis_url: str = "redis://localhost:6379/0"
+    redis_password: SecretStr | None = None
+    llm_providers_path: str = "infra/llm-providers.yaml"
 
 
 @lru_cache

@@ -1,0 +1,27 @@
+# LLM router config (T-010). Real providers (Groq, Gemini, OpenRouter, NVIDIA) arrive in T-011.
+# Only free tiers (R8). API keys come from env vars named by key_env, never from this file (R7).
+# A provider whose key_env is set but missing in the environment is `disabled`; key_env: null = no auth.
+defaults:
+  breaker_failures: 3   # consecutive failures before the breaker opens
+  breaker_reset_s: 60   # open -> half-open probe after this long
+  cooldown_s: 60        # used when a 429 carries no Retry-After
+  timeout_s: 30
+
+providers:
+  mock:                 # example entry; points nowhere real
+    base_url: http://mock.invalid/v1
+    key_env: null
+    local: false        # true = runs on this machine (Ollama); only these serve local_only tasks
+    models:
+      fast:             # referenced in chains as mock/fast
+        id: mock-small
+        rpm: 30         # all limits optional (null = unlimited)
+        tpm: 100000
+        rpd: 1000
+        json_schema: true   # false -> JSON mode + schema in the prompt
+
+tasks:
+  example:
+    chain: [mock/fast]  # ordered fallback list of provider/alias
+    cache_ttl_s: 3600
+    local_only: false
