@@ -47,3 +47,8 @@ _None yet._
 - Fix: `ruff format` on services/latex; `env_file: [{ path: .env, required: false }]` (the `${VAR:?run pnpm gen:secrets}` guards still fail fast with a hint).
 - Lesson: a check that only runs on your machine proves little; run it in a fresh clone/container before adding it to CI.
 - Files: services/latex/**, infra/docker-compose.yml
+
+## CI run with 0 jobs (conclusion failure) after editing ci.yml
+- Symptom: run `failure`, `total_count: 0` jobs. Cause: invalid workflow YAML (a literal newline inside `$'...'` in a `run: |` block, written by a script whose escape was swallowed).
+- Fix: avoid backslash escapes in generated YAML; use `tr -s '[:space:]' '|'`. Validate with `python -c "import yaml;yaml.safe_load(open('.github/workflows/ci.yml'))"` before pushing.
+- Files: .github/workflows/ci.yml
