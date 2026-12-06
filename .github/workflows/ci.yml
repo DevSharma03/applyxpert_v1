@@ -137,8 +137,13 @@ jobs:
         working-directory: services/latex
         run: |
           pip install -r requirements-dev.txt
-          ruff check . && ruff format --check .
-          pytest -q
+          set +e
+          out=$( (ruff check . && ruff format --check . && pytest -q) 2>&1 ); rc=$?
+          echo "$out"
+          # surface the failure as a public annotation (job logs need auth)
+          if [ $rc -ne 0 ]; then msg=$(echo "$out" | tail -c 2500); echo "::error::${msg//$'
+'/%0A}"; fi
+          exit $rc
   repo-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -158,7 +163,12 @@ jobs:
       - name: scaffold generators
         run: |
           pip install -r services/ai/requirements-dev.txt
-          pnpm test:scaffold
+          set +e
+          out=$(pnpm test:scaffold 2>&1); rc=$?
+          echo "$out"
+          if [ $rc -ne 0 ]; then msg=$(echo "$out" | tail -c 2500); echo "::error::${msg//$'
+'/%0A}"; fi
+          exit $rc
       - name: latex container sandbox (offline compile, blocked samples, no network)
         run: pnpm test:latex
   audit-python:
