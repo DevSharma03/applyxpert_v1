@@ -1,13 +1,12 @@
-import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { ENV, type Env } from '../core/config/env.js';
 import { PrismaClient } from './generated/client.js';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  // DATABASE_URL moves to the zod env (core/config) once T-006 imports PrismaModule.
-  constructor(url: string = process.env.DATABASE_URL ?? '') {
-    if (!url) throw new Error('DATABASE_URL is required');
-    super({ adapter: new PrismaPg({ connectionString: url }) });
+  constructor(@Inject(ENV) env: Env) {
+    super({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) });
   }
 
   async onModuleInit(): Promise<void> {

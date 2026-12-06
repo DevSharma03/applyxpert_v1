@@ -6,6 +6,7 @@ export const goodEnv = {
   JWT_REFRESH_SECRET: 'b'.repeat(43),
   INTERNAL_API_TOKEN: 'i'.repeat(43),
   APP_PUBLIC_URL: 'http://localhost:3000',
+  DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
 };
 
 describe('loadEnv', () => {
@@ -14,6 +15,17 @@ describe('loadEnv', () => {
     expect(env.PORT).toBe(4000);
     expect(env.HOST).toBe('0.0.0.0');
     expect(env.LOG_LEVEL).toBe('info');
+  });
+
+  it('rejects reused secrets without printing them', () => {
+    let msg = '';
+    try {
+      loadEnv({ ...goodEnv, JWT_REFRESH_SECRET: goodEnv.JWT_ACCESS_SECRET });
+    } catch (e) {
+      msg = (e as Error).message;
+    }
+    expect(msg).toMatch(/must all differ/);
+    expect(msg).not.toContain(goodEnv.JWT_ACCESS_SECRET);
   });
 
   it('fails on missing vars, naming them', () => {

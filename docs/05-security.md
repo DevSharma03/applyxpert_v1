@@ -51,6 +51,14 @@ CSP with nonces, `frame-ancestors 'none'`, `Referrer-Policy: same-origin`, `X-Co
 ### Privacy
 Data export (`GET /me/export`) and hard delete (`DELETE /me`: cascades, files, queues) · retention sweep (04-database) · consent notice for invited users about third-party LLM use and mail access · minimal mail storage (truncated cleaned text, encrypted) · India DPDP / GDPR-style principles: purpose limitation, access, erasure.
 
+### Recurring patterns (from T-006 review)
+- Cookie parsing must never throw (malformed %-escapes give 401, not 500).
+- Role checks on privileged routes re-read the role from the DB; the 15 min access JWT alone is not trusted for `@Roles`.
+- Single-use claims (invite, refresh rotation) use an atomic `updateMany ... count === 1` and need a `Promise.all` concurrency test.
+- Refresh reuse: a token rotated < 10 s ago returns 401 without revoking the family (tab race); older reuse revokes the family.
+- Invite codes and refresh tokens are HMAC-keyed with `JWT_REFRESH_SECRET`; rotating it invalidates all sessions and unused invites.
+- `trust proxy 1`: the edge proxy must overwrite `X-Forwarded-For`; keep the dev api port bound to 127.0.0.1.
+
 ## Security gates in the SDLC
 - Every PR: lint, tests, `semgrep`, `gitleaks`, `npm audit`/`pip-audit`, `trivy fs`.
 - Tasks tagged **SEC** need `security-reviewer` sign-off against this file before `[x]`.

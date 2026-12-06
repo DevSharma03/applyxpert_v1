@@ -5,14 +5,18 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { IsString } from 'class-validator';
 import { AppModule } from '../src/app.module.js';
+import { PrismaService } from '../src/db/prisma.service.js';
 import { LOG_STREAM } from '../src/core/logging/logging.module.js';
 import { configureApp } from '../src/app.setup.js';
+import { Public, SkipCsrf } from '../src/modules/auth/decorators.js';
 import { goodEnv } from '../src/core/config/env.spec.js';
 
 class EchoDto {
   @IsString() name!: string;
 }
 
+@Public()
+@SkipCsrf()
 @Controller('probe')
 class ProbeController {
   @Get('ok') ok() {
@@ -38,7 +42,7 @@ const sink = new Writable({
 
 async function boot(extra: Record<string, string> = {}): Promise<INestApplication> {
   Object.assign(process.env, goodEnv, { NODE_ENV: 'test', LOG_LEVEL: 'info' }, extra);
-  const mod = await Test.createTestingModule({ imports: [AppModule, ProbeModule] }).overrideProvider(LOG_STREAM).useValue(sink).compile();
+  const mod = await Test.createTestingModule({ imports: [AppModule, ProbeModule] }).overrideProvider(LOG_STREAM).useValue(sink).overrideProvider(PrismaService).useValue({}).compile();
   const app = mod.createNestApplication({ bufferLogs: false });
   configureApp(app);
   await app.init();

@@ -17,5 +17,5 @@ export function configureApp(app: INestApplication): void {
   express.useBodyParser('urlencoded', { limit: env.BODY_LIMIT, extended: true });
   app.setGlobalPrefix('api/v1', { exclude: ['healthz', 'readyz'] });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
-  setupOpenApi(app);
+  if (env.NODE_ENV !== 'production') setupOpenApi(app); // docs are public only outside production
 }

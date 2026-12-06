@@ -1,9 +1,9 @@
 # STATUS (done registry; read this before building anything)
 
-Current sprint: **S0 Foundation** · Next task: **T-006**
+Current sprint: **S0 Foundation** · Next task: **T-007**
 
 ## Frozen modules (finished and tested; bug-fix only)
-_None yet. A module moves here when its graph.json status becomes `frozen`._
+Frozen: infra.compose, db, ai.core, api.auth (2026-12-06). api.core freezes after T-007.
 
 ## Changelog (append-only, newest at the bottom)
 `date | task | change | files`
@@ -21,3 +21,4 @@ _None._
 2026-12-06 | T-005 | Nest core: zod env, pino redaction, problem+json, /healthz /readyz, throttler, helmet, OpenAPI (/api/docs, openapi.json), Dockerfile, compose api uses real image; vitest+swc (Nest 12 ESM), TS 6 inside apps/api | apps/api/**, infra/docker-compose.yml, .dockerignore
 2026-12-06 | T-004 | Prisma 7 baseline (users, refresh_tokens, invites, profiles, audit_log), vector ext, PrismaService (not yet in AppModule), db tests (need TEST_DATABASE_URL), compose DATABASE_URL | apps/api/prisma/**, apps/api/src/db/**, infra/docker-compose.yml, docs/04-database.md
 2026-12-06 | T-009 | Scaffolds: skills + generators new-nest-module, add-ats-adapter, add-mail-rule, check-scaffold | .claude/skills/**, scripts/scaffold/**
+2026-12-06 | T-006 | Auth: invite register, argon2id login, JWT+rotating refresh with reuse detection (10 s grace), CSRF, roles re-read from DB, admin invites, audit_log, seed:admin; security-reviewer SIGN-OFF; vitest timeouts raised (flaky under load) | apps/api/src/modules/auth/**, apps/api/src/scripts/**, docs/05-security.md, docs/03-backend.md

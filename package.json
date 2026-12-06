@@ -16,7 +16,7 @@
     "test:ci": "node scripts/check-ci.mjs",
     "test:infra": "node scripts/check-compose.mjs && node scripts/check-gen-secrets.mjs",
     "gen:secrets": "node scripts/gen-secrets.mjs",
-    "seed:admin": "node -e \"console.error('seed:admin not implemented yet (T-006)');process.exit(1)\"",
+    "seed:admin": "pnpm -F @applyxpert/api seed:admin",
     "openapi:gen": "node -e \"console.error('openapi:gen not implemented yet (T-007)');process.exit(1)\""
   },
   "devDependencies": {

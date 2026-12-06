@@ -8,12 +8,17 @@ const schema = z.object({
   HOST: z.string().min(1).default('0.0.0.0'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   APP_PUBLIC_URL: z.url(),
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must be a postgres:// URL'),
   APP_MASTER_KEY: secret,
   JWT_ACCESS_SECRET: secret,
   JWT_REFRESH_SECRET: secret,
   INTERNAL_API_TOKEN: secret,
   RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(120),
+  AUTH_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(10), // login/register/refresh, per IP
   BODY_LIMIT: z.string().min(1).default('1mb'),
+}).refine((e) => new Set([e.JWT_ACCESS_SECRET, e.JWT_REFRESH_SECRET, e.APP_MASTER_KEY, e.INTERNAL_API_TOKEN]).size === 4, {
+  message: 'JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, APP_MASTER_KEY and INTERNAL_API_TOKEN must all differ',
+  path: ['JWT_ACCESS_SECRET'],
 });
 
 export type Env = z.infer<typeof schema>;

@@ -4,11 +4,11 @@
 
 ## Conventions
 - Base path `/api/v1`. JSON. Errors are RFC 7807 `application/problem+json` with `code` (stable machine string).
-- Auth: access JWT (15 min) in an httpOnly cookie plus rotating refresh cookie; CSRF via double-submit token header for mutating calls.
+- Auth: access JWT (15 min, cookie `ax_at`, path `/`) plus opaque rotating refresh token (cookie `ax_rt`, path `/api/v1/auth`, 30 d, stored as HMAC-SHA256 with `family_id`); both httpOnly, Secure, SameSite=Lax. CSRF double-submit: JS-readable cookie `ax_csrf` must equal header `X-CSRF-Token` on every non-GET call except `register` and `login`. Guards are global (Throttler, JwtAuth, Csrf, Roles); only `@Public()` routes skip auth: `/auth/register|login|refresh`, `/healthz`, `/readyz`. `/api/docs` is served outside production only. Register and login return `{user}` and set the cookies; `logout` returns 204. Invite codes are shown once at creation and stored as HMAC. Auth failures use codes `invalid_credentials`, `invalid_session`, `registration_failed`, `csrf_failed`, `forbidden`. Audit actions: `register`, `login_ok`, `login_fail`, `refresh_reuse`, `logout`, `invite_create`, `invite_revoke`; `ip_hash` is HMAC(`APP_MASTER_KEY`, ip). Revoking an invite deletes it if unused.
 - Pagination: cursor (`?cursor=&limit=`), default 25, max 100. Filtering through query params; sorting via `sort=-score`.
 - Idempotency: `Idempotency-Key` header on `POST /apply/runs`, `/mail/sync`, `/resumes` (upload).
 - Long work returns `202 {jobId}` and emits SSE events.
-- Throttle: global 120 req/min/user; stricter on auth (10/min/IP), sync (6/h/connection), apply (daily cap config).
+- Throttle: global 120 req/min/user; stricter on login/register/refresh (`AUTH_RATE_LIMIT_PER_MIN`, default 10/min/IP), sync (6/h/connection), apply (daily cap config).
 
 ## Modules {#modules}
 | Module | Responsibility | Depends on | Produces/consumes |
