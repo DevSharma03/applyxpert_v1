@@ -59,6 +59,14 @@ Data export (`GET /me/export`) and hard delete (`DELETE /me`: cascades, files, q
 - Invite codes and refresh tokens are HMAC-keyed with `JWT_REFRESH_SECRET`; rotating it invalidates all sessions and unused invites.
 - `trust proxy 1`: the edge proxy must overwrite `X-Forwarded-For`; keep the dev api port bound to 127.0.0.1.
 
+### Recurring patterns (from T-014 review)
+- Validators never trust declared sizes (ZIP central directory, headers): inflate with a hard `maxOutputLength`, compare to the declared size, cap entries, total bytes and wall time.
+- Polyglot checks scan for the other format's signature anywhere in the buffer, not only at EOF/offset 0; ZIP local entries must tile the file exactly (no gaps/overlaps).
+- Dedupe/idempotency fast-paths return only terminal-state rows (`ready`); a concurrent duplicate waits or gets 409 `upload_in_progress`, never a quarantined id. Dead quarantined rows are swept (`ResumesService.sweepStale`).
+- Memory exposure of 5 MB x concurrent uploads (buffered in memory) is accepted for a few trusted users; throttled per IP.
+- PDF raw-binary signature scans (`PK..`, `/JS`) have ~0.2% false-reject odds on random Flate data: documented, accepted. PDF `/URI` links are allowed; `/OpenAction /AA /SubmitForm /GoToR /Launch /JavaScript` are rejected.
+- MANDATORY for T-015: actions hidden in Flate object streams are not detected by the upload scan. The parser must ignore all PDF actions/JS, never follow links or embedded files, and run with time and memory caps.
+
 ## Security gates in the SDLC
 - Every PR: lint, tests, `semgrep`, `gitleaks`, `npm audit`/`pip-audit`, `trivy fs`.
 - Tasks tagged **SEC** need `security-reviewer` sign-off against this file before `[x]`.

@@ -21,12 +21,12 @@ Backend-first: each sprint finishes its backend slice, then the matching UI task
 ## S1 Core backend: profile, resume, LLM router, LaTeX
 | ✓ | ID | Task | Owner | Deps | Size | Acceptance | Notes |
 |---|---|---|---|---|---|---|---|
-| [ ] | T-010 | LLM router core: OpenAI-compatible adapter, YAML task chains, Redis buckets/cooldown/breaker/daily quota, cache, schema validate + repair, call logging | AI | T-008 | L | Mock-provider tests: 429→cooldown→fallback; breaker open/half-open; cache hit = 0 calls; repair retry | |
+| [x] | T-010 | LLM router core: OpenAI-compatible adapter, YAML task chains, Redis buckets/cooldown/breaker/daily quota, cache, schema validate + repair, call logging | AI | T-008 | L | Mock-provider tests: 429→cooldown→fallback; breaker open/half-open; cache hit = 0 calls; repair retry  | 2026-12-06; mock-provider tests only; Redis fixed-window RPM/TPM; call-log flush loop not started yet (T-013) |
 | [ ] | T-011 | Provider configs: Groq, Gemini (OpenAI-compat), OpenRouter `:free`, NVIDIA; `/v1/llm/health` | AI | T-010 | M | Missing key → provider `disabled`, no crash; health reflects states | |
 | [ ] | T-012 | PII scrubber + rehydrator; `local_only` policy | AI + SEC | T-010 | M | Property test round-trip; outbound payload contains no raw PII in tests | |
 | [ ] | T-013 | `api/system`: LLM health proxy, `/internal/llm-calls` sink | BE | T-011, T-005 | S | Admin-only; user token → 403 | |
-| [ ] | T-014 | Resume upload: size/type/magic-byte checks, quarantine, idempotency | BE + SEC | T-006 | M | Rejects polyglot, encrypted PDF, zip-bomb samples | |
-| [ ] | T-015 | Resume parser → JSON Resume with per-field confidence; LLM only for low-confidence sections (≤ 1 call) | AI | T-010, T-014 | L | ≥ 90% field accuracy on 20 fixture resumes; ≤ 1 LLM call per resume | |
+| [x] | T-014 | Resume upload: size/type/magic-byte checks, quarantine, idempotency | BE + SEC | T-006 | M | Rejects polyglot, encrypted PDF, zip-bomb samples  | 2026-12-06; security-reviewer SIGN-OFF (re-review); new table resume_uploads; no Idempotency-Key header (sha256 unique key instead) |
+| [ ] | T-015 | Resume parser → JSON Resume with per-field confidence; LLM only for low-confidence sections (≤ 1 call) | AI | T-010, T-014 | L | ≥ 90% field accuracy on 20 fixture resumes; ≤ 1 LLM call per resume  | MANDATORY (T-014 review): parser must ignore all PDF actions/JS, never follow links or embedded files, run with time and memory caps, cap real DOCX inflate size |
 | [ ] | T-016 | Profile and resume CRUD, versioning, import-from-resume | BE | T-015, T-004 | M | CRUD + user-scoping denial tests | |
 | [ ] | T-017 | LaTeX service (Tectonic, sandboxed) + 3 ATS-safe single-column templates | OPS + SEC | T-002 | L | Compile ≤ 10 s; `\write18`, `\input{/etc/passwd}` samples blocked; no network | |
 | [ ] | T-018 | JSON→LaTeX renderer (Jinja, escaping), `/resumes/:id/render`, templates module | BE | T-016, T-017 | M | Special-char fuzz compiles; PDF parse-check ≥ 90 | |

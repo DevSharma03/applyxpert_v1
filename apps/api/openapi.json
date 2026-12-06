@@ -237,6 +237,90 @@
         ]
       }
     },
+    "/api/v1/resumes/upload": {
+      "post": {
+        "operationId": "ResumesController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadResumeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "same file (sha256) already uploaded by this user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeUploadView"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "new upload accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeUploadView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/v1/resumes/upload/{id}": {
+      "get": {
+        "operationId": "ResumesController_getUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeUploadView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
     "/healthz": {
       "get": {
         "operationId": "HealthController_healthz",
@@ -426,6 +510,61 @@
           "expiresAt",
           "usedAt",
           "status"
+        ]
+      },
+      "UploadResumeBody": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "PDF or DOCX, max 5 MB (type decided by magic bytes)"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "ResumeUploadView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "quarantined",
+              "ready"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "description": "hex SHA-256 of the file"
+          },
+          "size": {
+            "type": "number"
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "sha256",
+          "size",
+          "mime",
+          "created_at"
         ]
       }
     }

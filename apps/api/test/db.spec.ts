@@ -53,7 +53,7 @@ describe.skipIf(!admin)('db baseline migration (fresh throwaway DB)', () => {
       `SELECT table_name, array_agg(column_name::text) cols FROM information_schema.columns
        WHERE table_schema='public' AND table_name <> '_prisma_migrations' GROUP BY table_name`,
     );
-    const owner: Record<string, string> = { users: 'id', refresh_tokens: 'user_id', invites: 'created_by', profiles: 'user_id', audit_log: 'user_id' };
+    const owner: Record<string, string> = { users: 'id', refresh_tokens: 'user_id', invites: 'created_by', profiles: 'user_id', audit_log: 'user_id', resume_uploads: 'user_id' };
     expect(r.rows.map((x) => x.table_name).sort()).toEqual(Object.keys(owner).sort());
     for (const row of r.rows) {
       expect(row.cols).toEqual(expect.arrayContaining(['id', 'created_at', 'updated_at', owner[row.table_name]]));

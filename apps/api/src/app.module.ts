@@ -9,6 +9,8 @@ import { LoggingModule } from './core/logging/logging.module.js';
 import { PrismaModule } from './db/prisma.module.js';
 import { AUTH_THROTTLE } from './modules/auth/decorators.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { UPLOAD_THROTTLE } from './modules/resumes/upload-throttle.js';
+import { ResumesModule } from './modules/resumes/resumes.module.js';
 import { CsrfGuard, JwtAuthGuard, RolesGuard } from './modules/auth/guards.js';
 
 @Module({
@@ -22,11 +24,14 @@ import { CsrfGuard, JwtAuthGuard, RolesGuard } from './modules/auth/guards.js';
           { name: 'default', ttl: 60_000, limit: env.RATE_LIMIT_PER_MIN },
           // stricter per-IP bucket, only on routes marked @AuthThrottle() (login/register/refresh)
           { name: 'auth', ttl: 60_000, limit: env.AUTH_RATE_LIMIT_PER_MIN, skipIf: (ctx) => !Reflect.getMetadata(AUTH_THROTTLE, ctx.getHandler()) },
+          // uploads: per-IP bucket, only on routes marked @UploadThrottle()
+          { name: 'upload', ttl: 60_000, limit: env.UPLOAD_RATE_LIMIT_PER_MIN, skipIf: (ctx) => !Reflect.getMetadata(UPLOAD_THROTTLE, ctx.getHandler()) },
         ],
       }),
     }),
     PrismaModule,
     AuthModule,
+    ResumesModule,
     HealthModule,
   ],
   providers: [

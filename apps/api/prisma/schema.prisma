@@ -13,6 +13,11 @@ enum Role {
   user
 }
 
+enum UploadStatus {
+  quarantined
+  ready
+}
+
 model User {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email        String   @unique // stored lowercased by the auth service
@@ -27,6 +32,7 @@ model User {
   invitesUsed   Invite[]       @relation("InviteUser")
   profile       Profile?
   auditLogs     AuditLog[]
+  resumeUploads ResumeUpload[]
 
   @@map("users")
 }
@@ -99,4 +105,24 @@ model AuditLog {
   @@index([userId, at(sort: Desc)])
   @@index([at])
   @@map("audit_log")
+}
+
+// T-014: raw uploaded resume file. Rejected files are deleted (row + file). T-015 fills `parsed`;
+// T-016 links a Resume row to it. storage_name is server-generated, never user-controlled.
+model ResumeUpload {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String       @map("user_id") @db.Uuid
+  sha256      String
+  size        Int
+  mime        String
+  status      UploadStatus @default(quarantined)
+  storageName String       @map("storage_name")
+  parsed      Json?
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sha256])
+  @@map("resume_uploads")
 }
