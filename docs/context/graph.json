@@ -3,7 +3,7 @@
   "updated": "2026-12-06",
   "status_values": ["todo", "wip", "done", "frozen"],
   "nodes": [
-    {"id": "infra.compose", "path": "infra/docker-compose.yml", "agent": "devops-deploy", "tasks": ["T-001", "T-002"], "deps": [], "status": "wip"},
+    {"id": "infra.compose", "path": "infra/docker-compose.yml", "agent": "devops-deploy", "tasks": ["T-001", "T-002"], "deps": [], "status": "done"},
     {"id": "infra.ci", "path": ".github/workflows", "agent": "devops-deploy", "tasks": ["T-003", "T-009"], "deps": ["infra.compose"], "status": "todo"},
     {"id": "db", "path": "apps/api/prisma", "agent": "db-architect", "tasks": ["T-004"], "deps": ["infra.compose"], "status": "todo"},
     {"id": "api.core", "path": "apps/api/src/core", "agent": "backend-dev", "tasks": ["T-005", "T-007"], "deps": ["infra.compose"], "status": "todo"},

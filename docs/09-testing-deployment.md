@@ -25,8 +25,8 @@ Budget: PR pipeline < 10 min.
 ## Compose profiles
 | Profile | Purpose | Notes |
 |---|---|---|
-| `dev` | Daily work | Hot reload, ports open for debugging |
-| `test` | CI/E2E | Mock LLM, fake IMAP server (GreenMail), fixture web server |
+| `dev` | Daily work | Default: core services have no profile, so plain `up -d` is dev. Ports open on 127.0.0.1 |
+| `test` | CI/E2E | Mock LLM, fake IMAP server (GreenMail; only this exists so far), fixture web server |
 | `demo` | Showcase | Seed data, connectors disabled, banner "Demo data" |
 | `lite` | Small machines | No Ollama; smaller worker pool |
 | `full` | Everything incl. Ollama | 16 GB recommended |

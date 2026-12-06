@@ -1,0 +1,123 @@
+# T-002. `docker compose -f infra/docker-compose.yml up -d` runs the dev stack (no profile needed).
+# Stubs (web..latex) are swapped for real builds by T-005/T-008/T-017/T-031/T-061.
+name: applyxpert
+
+x-stub: &stub
+  image: node:22-alpine
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  volumes: ["./stub:/stub:ro"]
+  command: ["node", "/stub/healthz.js"]
+  healthcheck:
+    test: ["CMD", "node", "/stub/probe.js"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+    start_period: 3s
+
+networks:
+  edge: {}
+  core: { internal: true } # no internet
+  egress: {}               # internet for worker, ai, crawler only
+
+volumes:
+  pgdata:
+  redisdata:
+
+services:
+  web:
+    <<: *stub
+    environment: { PORT: "3000" }
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    networks: [edge]
+    mem_limit: 512m
+  api:
+    <<: *stub
+    environment: { PORT: "4000" }
+    ports: ["127.0.0.1:${API_PORT:-4000}:4000"] # dev only; drop for prod
+    networks: [edge, core]
+    mem_limit: 512m
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  worker:
+    <<: *stub
+    environment: { PORT: "8300" }
+    shm_size: 1gb
+    networks: [core, egress]
+    mem_limit: 1536m
+  ai:
+    <<: *stub
+    environment: { PORT: "8000" }
+    networks: [core, egress]
+    mem_limit: 2g
+  crawler:
+    <<: *stub
+    environment: { PORT: "8100" }
+    networks: [core, egress]
+    mem_limit: 512m
+  latex:
+    <<: *stub
+    environment: { PORT: "8200" }
+    networks: [core]
+    mem_limit: 512m
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    user: postgres
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?run pnpm gen:secrets}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run pnpm gen:secrets}
+      POSTGRES_DB: ${POSTGRES_DB:?run pnpm gen:secrets}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    tmpfs: ["/tmp", "/var/run/postgresql"]
+    networks: [core]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    user: redis
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?run pnpm gen:secrets}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --dir /data"]
+    volumes: ["redisdata:/data"]
+    networks: [core]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # profile `test` (skeleton): fake IMAP for mail tests (T-052). Mock LLM + fixture server land with their tasks.
+  greenmail:
+    profiles: [test]
+    image: greenmail/standalone:2.1.3
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [core]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/service/readiness >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

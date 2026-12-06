@@ -11,7 +11,8 @@
     "test": "pnpm -r --if-present run test",
     "build": "pnpm -r --if-present run build",
     "test:skeleton": "node scripts/check-skeleton.mjs",
-    "gen:secrets": "node -e \"console.error('gen:secrets not implemented yet (T-002)');process.exit(1)\"",
+    "test:infra": "node scripts/check-compose.mjs && node scripts/check-gen-secrets.mjs",
+    "gen:secrets": "node scripts/gen-secrets.mjs",
     "seed:admin": "node -e \"console.error('seed:admin not implemented yet (T-006)');process.exit(1)\"",
     "openapi:gen": "node -e \"console.error('openapi:gen not implemented yet (T-007)');process.exit(1)\""
   },
