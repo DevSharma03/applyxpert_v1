@@ -17,7 +17,8 @@
     "test:infra": "node scripts/check-compose.mjs && node scripts/check-gen-secrets.mjs",
     "gen:secrets": "node scripts/gen-secrets.mjs",
     "seed:admin": "pnpm -F @applyxpert/api seed:admin",
-    "openapi:gen": "node -e \"console.error('openapi:gen not implemented yet (T-007)');process.exit(1)\""
+    "openapi:gen": "pnpm -F @applyxpert/api openapi:emit && node scripts/gen-openapi-client.mjs",
+    "test:openapi": "node scripts/check-openapi-drift.mjs"
   },
   "devDependencies": {
     "eslint": "^10.16.0",

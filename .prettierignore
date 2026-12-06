@@ -1,0 +1,3 @@
+apps/web/src/lib/api/generated
+apps/worker/src/api/generated
+apps/api/openapi.json
