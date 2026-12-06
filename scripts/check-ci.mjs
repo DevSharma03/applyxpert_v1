@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const y = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
 const errs = [];
 const need = (ok, msg) => ok || errs.push(msg);
-for (const j of ['lint','typecheck','unit','build','openapi-drift','gitleaks','semgrep','trivy','audit-node','audit-python'])
+for (const j of ['lint','typecheck','unit','build','openapi-drift','gitleaks','semgrep','trivy','audit-node','audit-python','python-tests','repo-checks'])
   need(new RegExp(`^  ${j}:`, 'm').test(y), `missing job ${j}`);
 need(/^permissions:\n  contents: read$/m.test(y), 'top-level permissions: contents: read missing');
 need(!/^\s+(write|admin)/m.test(y) && !/: (write|read-all|write-all)\b/.test(y), 'write permission found');

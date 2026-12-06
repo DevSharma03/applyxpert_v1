@@ -119,6 +119,48 @@ jobs:
           node-version-file: .nvmrc
       - run: corepack enable
       - run: pnpm audit --audit-level high
+  python-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: ai service (ruff + pytest)
+        working-directory: services/ai
+        run: |
+          pip install -r requirements-dev.txt
+          ruff check . && ruff format --check .
+          pytest -q
+      - name: latex service (ruff + pytest)
+        working-directory: services/latex
+        run: |
+          pip install -r requirements-dev.txt
+          ruff check . && ruff format --check .
+          pytest -q
+  repo-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: infra policy, skeleton, CI shape
+        run: |
+          pnpm test:skeleton && pnpm test:infra && pnpm test:ci
+      - name: scaffold generators
+        run: |
+          pip install -r services/ai/requirements-dev.txt
+          pnpm test:scaffold
+      - name: latex container sandbox (offline compile, blocked samples, no network)
+        run: pnpm test:latex
   audit-python:
     runs-on: ubuntu-latest
     timeout-minutes: 10
