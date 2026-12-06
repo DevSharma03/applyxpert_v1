@@ -1,6 +1,6 @@
 # STATUS (done registry; read this before building anything)
 
-Current sprint: **S0 Foundation** · Next task: **S0 exit check, then T-010 after approval**
+Current sprint: **S0 Foundation (complete)** · Next task: **T-010 (S1), waiting for owner approval after S0 review**
 
 ## Frozen modules (finished and tested; bug-fix only)
 Frozen: infra.compose, db, ai.core, api.auth (2026-12-06). api.core (2026-12-06).
@@ -23,3 +23,4 @@ _None._
 2026-12-06 | T-009 | Scaffolds: skills + generators new-nest-module, add-ats-adapter, add-mail-rule, check-scaffold | .claude/skills/**, scripts/scaffold/**
 2026-12-06 | T-006 | Auth: invite register, argon2id login, JWT+rotating refresh with reuse detection (10 s grace), CSRF, roles re-read from DB, admin invites, audit_log, seed:admin; security-reviewer SIGN-OFF; vitest timeouts raised (flaky under load) | apps/api/src/modules/auth/**, apps/api/src/scripts/**, docs/05-security.md, docs/03-backend.md
 2026-12-06 | T-007 | openapi:gen (in-repo generator + openapi-fetch), generated web/worker types, openapi-drift CI job, test:openapi | scripts/gen-openapi-client.mjs, apps/{web,worker}/src/**/api, .github/workflows/ci.yml
+2026-12-06 | S0-EXIT | Added one-shot migrate service; verified compose up healthy (9 containers), invite-only auth E2E on real stack, gitleaks clean on git history; GitHub CI workflow not yet run (no remote) | infra/docker-compose.yml, apps/api/Dockerfile, scripts/check-compose.mjs

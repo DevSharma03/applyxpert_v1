@@ -19,3 +19,8 @@ _None yet._
 - Cause: no root `.dockerignore`, so host `apps/api/node_modules` (pnpm symlinks) was COPYed over the container install.
 - Fix: root `.dockerignore` excluding `**/node_modules`, `.env`, `.git`, `services`, `docs`.
 - Files: .dockerignore, apps/api/Dockerfile
+
+## Fresh stack: api healthy but every auth call fails (no tables)
+- Cause: prod api image has no Prisma CLI, nothing applied migrations on `compose up`.
+- Fix: one-shot `migrate` compose service (Dockerfile target `migrate`), api `depends_on: migrate: service_completed_successfully`; check-compose exempts `restart: "no"` jobs from the healthcheck rule.
+- Files: apps/api/Dockerfile, infra/docker-compose.yml, scripts/check-compose.mjs

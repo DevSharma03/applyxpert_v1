@@ -9,6 +9,13 @@ COPY apps/api apps/api
 RUN pnpm -F @applyxpert/api build \
  && pnpm --filter @applyxpert/api --prod deploy --legacy /out
 
+# One-shot schema migration (has the prisma CLI): docker compose runs it before api.
+FROM build AS migrate
+WORKDIR /repo/apps/api
+USER node
+ENV HOME=/tmp
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
+
 FROM node:24-slim
 ENV NODE_ENV=production PORT=4000
 WORKDIR /app

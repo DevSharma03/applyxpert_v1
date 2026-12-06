@@ -13,7 +13,7 @@ const nets = (n) => Object.keys(svcs[n].networks ?? {}).sort().join(',');
 const expect = { web: 'edge', api: 'core,edge', worker: 'core,egress', ai: 'core,egress', crawler: 'core,egress', latex: 'core', postgres: 'core', redis: 'core' };
 for (const [n, e] of Object.entries(expect)) assert.equal(nets(n), e, `${n} networks`);
 for (const [n, s] of Object.entries(svcs)) {
-  assert.ok(s.healthcheck?.test, `${n} healthcheck`);
+  assert.ok(s.healthcheck?.test || s.restart === 'no', `${n} healthcheck (one-shot jobs with restart: "no" are exempt)`);
   assert.deepEqual(s.cap_drop, ['ALL'], `${n} cap_drop`);
   assert.ok(s.security_opt?.includes('no-new-privileges:true'), `${n} no-new-privileges`);
   assert.ok(s.user, `${n} non-root user`);
