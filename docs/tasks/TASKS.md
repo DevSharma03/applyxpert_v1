@@ -12,10 +12,10 @@ Backend-first: each sprint finishes its backend slice, then the matching UI task
 | [x] | T-002 | `docker-compose` (dev profile), networks edge/core/egress, healthchecks, `.env.example`, `pnpm gen:secrets`, profiles `dev` + `test` skeleton; services not built yet run as health stubs | OPS | T-001 | M | `up -d` → all healthy < 90 s (stubs count); only web (and api) published; core has no internet | 2026-12-06; branch t-002-compose (uncommitted) |
 | [x] | T-003 | CI: lint, typecheck, unit, build, gitleaks, semgrep, trivy fs, npm audit, pip-audit | OPS | T-001 | M | Green on empty PR; fails on a planted fake secret | 2026-12-06; CI workflow + checks; workflow run on GitHub, semgrep, trivy, audits not yet run locally |
 | [ ] | T-004 | Prisma baseline schema (users, tokens, invites, profiles) + migrate pipeline + pgvector ext | DB | T-002 | M | `migrate deploy` clean on a fresh DB; `\dx` shows vector | |
-| [ ] | T-005 | Nest core: zod env, pino redaction, problem+json filter, health, throttler, helmet, OpenAPI | BE | T-002 | M | Bad env fails boot; error shape test; `/healthz` 200; `/api/docs` generated | |
+| [x] | T-005 | Nest core: zod env, pino redaction, problem+json filter, health, throttler, helmet, OpenAPI | BE | T-002 | M | Bad env fails boot; error shape test; `/healthz` 200; `/api/docs` generated | 2026-12-06; vitest+swc (Nest 12 ESM); routes /api/v1, /healthz /readyz unprefixed |
 | [ ] | T-006 | Auth: invite register, login (argon2id), JWT + rotating refresh, reuse detection, logout, CSRF, admin invite endpoints, first-admin seed (`pnpm seed:admin`) | BE + SEC | T-004, T-005 | L | E2E incl. refresh-reuse revokes family; register fails without a valid invite; non-admin can't create invites; throttle test; cross-user test scaffold | |
 | [ ] | T-007 | OpenAPI → TS client generation for web and worker; CI diff check | BE | T-005 | S | `pnpm openapi:gen` output committed; CI fails on drift | |
-| [ ] | T-008 | FastAPI base: structure, `/healthz`, service-token auth, Pydantic settings, JSON logs | AI | T-002 | S | 401 without token; 200 with | |
+| [x] | T-008 | FastAPI base: structure, `/healthz`, service-token auth, Pydantic settings, JSON logs | AI | T-002 | S | 401 without token; 200 with | 2026-12-06; X-Service-Token header; httpx2 (pydantic org) dev dep |
 | [ ] | T-009 | Project scaffolds/skills: `new-nest-module`, `add-ats-adapter`, `add-mail-rule` | OPS | T-005 | M | Each generates a compiling module + failing-then-passing test stub | Saves tokens later |
 
 ## S1 Core backend: profile, resume, LLM router, LaTeX

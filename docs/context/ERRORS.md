@@ -14,3 +14,8 @@ _None yet._
 - **G-06** Scrapy and Playwright inside the same container fight over the event loop. Keep crawl rendering in a separate pool or use `scrapy-playwright` with its reactor setting.
 - **G-07** LaTeX special characters (`& % $ # _ { } ~ ^ \`) in resume text break compiles. Always escape in the renderer, never in the template.
 - **G-08** IMAP `UIDVALIDITY` changes invalidate stored UIDs. Re-sync from the date window and dedupe by `Message-ID`.
+
+## api image build: `Cannot find module .../typescript/bin/tsc`
+- Cause: no root `.dockerignore`, so host `apps/api/node_modules` (pnpm symlinks) was COPYed over the container install.
+- Fix: root `.dockerignore` excluding `**/node_modules`, `.env`, `.git`, `services`, `docs`.
+- Files: .dockerignore, apps/api/Dockerfile

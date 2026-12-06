@@ -1,0 +1,19 @@
+# T-005. Build context = repo root: docker build -f apps/api/Dockerfile .
+FROM node:24-slim AS build
+RUN corepack enable
+WORKDIR /repo
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
+COPY apps/api/package.json apps/api/
+RUN pnpm install --frozen-lockfile --filter @applyxpert/api...
+COPY apps/api apps/api
+RUN pnpm -F @applyxpert/api build \
+ && pnpm --filter @applyxpert/api --prod deploy --legacy /out
+
+FROM node:24-slim
+ENV NODE_ENV=production PORT=4000
+WORKDIR /app
+COPY --from=build /out/node_modules node_modules
+COPY --from=build /repo/apps/api/dist dist
+USER node
+EXPOSE 4000
+CMD ["node", "dist/main.js"]
